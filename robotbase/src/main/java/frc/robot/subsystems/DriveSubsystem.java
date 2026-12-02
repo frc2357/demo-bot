@@ -3,6 +3,9 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.Value;
 
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.MotorOutputConfigs;
+import com.ctre.phoenix6.configs.TalonFXConfigurator;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
@@ -17,25 +20,34 @@ import frc.robot.Constants.DriveConstants;
 
 /** The subsystem representing the robot's ability to move around. */
 public class DriveSubsystem extends SubsystemBase {
-    // The motor on the left side of the drive.
+    /** The motor on the left side of the drive. */
     private final TalonFX leftMotor = new TalonFX(DriveConstants.kLeftMotorPort);
 
-    // The motor on the right side of the drive.
+    /** The motor on the right side of the drive. */
     private final TalonFX rightMotor = new TalonFX(DriveConstants.kRightMotorPort);
 
     /** Creates a new DriveSubsystem. */
     public DriveSubsystem() {
         SendableRegistry.addChild(this, leftMotor);
         SendableRegistry.addChild(this, rightMotor);
-        coast();
+
+        selectBraking(DriveConstants.kNeutralMode);
+
+        CurrentLimitsConfigs currentConfig = new CurrentLimitsConfigs().withSupplyCurrentLimit(DriveConstants.kSupplyCurrentLimit).withStatorCurrentLimit(DriveConstants.kMotorOutputCurrentLimit);
+        TalonFXConfigurator leftConfigurator = leftMotor.getConfigurator();
+        TalonFXConfigurator rightConfigurator = rightMotor.getConfigurator();
+
+        leftConfigurator.apply(new MotorOutputConfigs().withInverted(DriveConstants.kLeftMotorInverted));
+        leftConfigurator.apply(currentConfig);
+        rightConfigurator.apply(new MotorOutputConfigs().withInverted(DriveConstants.kRightMotorInverted));
+        rightConfigurator.apply(currentConfig);
     }
 
     /** 
      * Allows the drive to coast when there is no speed. 
      */
     public void coast() {
-        leftMotor.setNeutralMode(NeutralModeValue.Coast);
-        rightMotor.setNeutralMode(NeutralModeValue.Coast);
+        selectBraking(NeutralModeValue.Coast);
     }
 
     /**
@@ -228,21 +240,39 @@ public class DriveSubsystem extends SubsystemBase {
         differentialDrive(desiredRps / getCurrentLeftRps(), desiredRps / getCurrentRightRps(), forward, rotation);
     }
 
+    /**
+     * Determines the intended braking method according to the passed mode.
+     * 
+     * @param mode The neutral mode the drive should use.
+     */
+    public void selectBraking(NeutralModeValue mode) {
+        leftMotor.setNeutralMode(mode);
+        rightMotor.setNeutralMode(mode);
+    }
+
     /** 
      * Stops the movement of the drive.
      */
     public void stop() {
+        stop(DriveConstants.kNeutralMode);
+    }
+
+    /** 
+     * Stops the movement of the drive using a specific neutral mode.
+     * 
+     * @param mode The neutral mode the drive should use.
+     */
+    public void stop(NeutralModeValue mode) {
         leftMotor.stopMotor();
         rightMotor.stopMotor();
-        brake();
+        selectBraking(mode);
     }
 
     /**
      * Enables brakes on the drive.
      */
     public void brake() {
-        leftMotor.setNeutralMode(NeutralModeValue.Brake);
-        rightMotor.setNeutralMode(NeutralModeValue.Brake);
+        selectBraking(NeutralModeValue.Brake);
     }
 
     @Override

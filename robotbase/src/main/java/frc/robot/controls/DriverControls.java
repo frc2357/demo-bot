@@ -17,7 +17,7 @@ public class DriverControls {
         controller = new CommandXboxController(ControllerConstants.kDriverControllerPort);
 
         controller.rightTrigger(0).whileTrue(new IntakeAxis(() -> Value.of(controller.getRightTriggerAxis())));
-        controller.leftBumper().whileTrue(new RunCommand(() -> {
+        controller.rightBumper().whileTrue(new RunCommand(() -> {
             newDriveSpeed.mut_setMagnitude(1d - Math.pow(controller.getLeftTriggerAxis(), 0.5));
         }));
     }
