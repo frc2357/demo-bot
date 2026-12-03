@@ -28,7 +28,7 @@ public class ApplyBrake extends Command {
         DriveSubsystem drive = Robot.driveSubsystem;
         double speed = drive.getAverageSpeed();
         
-        drive.setSpeed((speed - (Math.signum(speed) * m_brakeDeceleration.in(Value) * deltaTime)));
+        drive.setSpeed(Math.signum(speed) * Math.max(Math.abs(speed) - (m_brakeDeceleration.in(Value) * deltaTime), 0));
     }
 
     @Override

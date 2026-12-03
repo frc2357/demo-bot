@@ -65,7 +65,7 @@ public class DriveSubsystem extends SubsystemBase {
      * @return The current speed of the left wheel in rotations per second.
      */
     public AngularVelocity getLeftCurrentVelocity() {
-        return DriveConstants.kWheelAngularVelocityPerRps.times(getLeftSpeed() * getCurrentLeftRps()).times(RotationsPerSecond.one());
+        return DriveConstants.kWheelAngularVelocityPerRps.times(leftMotor.getVelocity().getValue());
     }
 
     /**
@@ -83,7 +83,7 @@ public class DriveSubsystem extends SubsystemBase {
      * @return The current speed of the right wheel in rotations per second.
      */
     public AngularVelocity getRightCurrentVelocity() {
-        return DriveConstants.kWheelAngularVelocityPerRps.times(getRightSpeed() * getCurrentRightRps()).times(RotationsPerSecond.one());
+        return DriveConstants.kWheelAngularVelocityPerRps.times(rightMotor.getVelocity().getValue());
     }
 
     /**
@@ -96,12 +96,12 @@ public class DriveSubsystem extends SubsystemBase {
     }
 
     /**
-     * Returns the current speed of the left motor in rotations per second.
+     * Returns the current speed of the robot in rotations per second.
      * 
-     * @return The current speed of the left motor in rotations per second.
+     * @return The current speed of the robot in rotations per second.
      */
     public AngularVelocity getAverageCurrentVelocity() {
-        return DriveConstants.kWheelAngularVelocityPerRps.times(getAverageSpeed() * (getCurrentLeftRps() + getCurrentRightRps()) / 2).times(RotationsPerSecond.one());
+        return getLeftCurrentVelocity().plus(getRightCurrentVelocity()).div(2);
     }
 
     /**
@@ -277,6 +277,6 @@ public class DriveSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
-        SmartDashboard.putNumber("Current Velocity", getAverageCurrentVelocity().in(RotationsPerSecond) * DriveConstants.kWheelDistancePerSecondForOne.magnitude());
+        SmartDashboard.putNumber("Current Velocity", getAverageCurrentVelocity().in(RotationsPerSecond));
     }
 }

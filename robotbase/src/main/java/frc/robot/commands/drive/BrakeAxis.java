@@ -30,7 +30,7 @@ public class BrakeAxis extends Command {
         DriveSubsystem drive = Robot.driveSubsystem;
         double speed = drive.getAverageSpeed();
         
-        drive.setSpeed((speed - (Math.signum(speed) * m_brakeDeceleration.get().in(Value) * deltaTime)));
+        drive.setSpeed(Math.signum(speed) * Math.max(Math.abs(speed) - (m_brakeDeceleration.get().in(Value) * deltaTime), 0));
     }
 
     @Override
